@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from collections.abc import Coroutine
 from uuid import UUID
 
 from app.core.celery_app import celery_app
@@ -13,6 +14,21 @@ from app.services.gmail_service import GmailService
 
 
 logger = logging.getLogger(__name__)
+
+
+# Use a worker-local event loop and reuse it for tasks on this process. This mirrors the
+# approach used in `app/tasks/email_tasks.py` and avoids creating new event loops with
+# `asyncio.run()` which can clash with connection usage in asyncpg/SQLAlchemy when
+# Celery runs multiple tasks concurrently in the same process.
+_worker_event_loop: asyncio.AbstractEventLoop | None = None
+
+
+def _run_on_worker_loop(coro: Coroutine[object, object, dict]) -> dict:
+    global _worker_event_loop
+    if _worker_event_loop is None or _worker_event_loop.is_closed():
+        _worker_event_loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(_worker_event_loop)
+    return _worker_event_loop.run_until_complete(coro)
 
 
 @celery_app.task(
@@ -60,4 +76,5 @@ def dispatch_email_task(self, user_id: str, draft_id: str) -> dict:
                 logger.info("Dispatch task failed draft_id=%s error=%s", draft_id, str(exc))
                 raise
 
-    return asyncio.run(_run())
+    # Run the coroutine on the worker-local loop instead of using asyncio.run()
+    return _run_on_worker_loop(_run())
