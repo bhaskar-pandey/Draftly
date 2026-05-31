@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Draftly</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <nav id="sidebar">
+      <div class="brand">✉ Draftly</div>
+      <ul id="nav-links">
+        <li><a href="#dashboard">Dashboard</a></li>
+        <li class="auth-only hidden"><a href="#inbox">Draft Inbox</a></li>
+        <li class="auth-only hidden"><a href="#sync">Sync &amp; Activity</a></li>
+        <li class="auth-only hidden"><a href="#settings">Settings</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <div id="user-info"></div>
+        <button id="logout-btn" class="btn btn-ghost hidden">Logout</button>
+      </div>
+    </nav>
+
+    <main id="content">
+      <div id="toast-container"></div>
+      <div id="page-root"></div>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/inbox.js"></script>
+  <script src="js/pages/draft-detail.js"></script>
+  <script src="js/pages/settings.js"></script>
+  <script src="js/pages/sync.js"></script>
+  <script>App.init();</script>
+</body>
+</html>
